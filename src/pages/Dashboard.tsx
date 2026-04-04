@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Users, BarChart2, Wallet, LogOut, Search, UserPlus, AlertTriangle, MessageSquare, Phone, Download, ChevronRight } from 'lucide-react';
+import WellnessView from '@/components/dashboard/WellnessView';
 import { useNavigate } from 'react-router-dom';
 
 // Mock data
