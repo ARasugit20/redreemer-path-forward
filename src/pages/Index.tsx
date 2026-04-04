@@ -1,16 +1,29 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import Navbar from '@/components/landing/Navbar';
+import HeroSection from '@/components/landing/HeroSection';
+import StatsBanner from '@/components/landing/StatsBanner';
+import HowItWorks from '@/components/landing/HowItWorks';
+import WhoWeServe from '@/components/landing/WhoWeServe';
+import JourneySection from '@/components/landing/JourneySection';
+import FinancialTools from '@/components/landing/FinancialTools';
+import Testimonials from '@/components/landing/Testimonials';
+import ForCaseworkers from '@/components/landing/ForCaseworkers';
+import MissionSection from '@/components/landing/MissionSection';
+import Footer from '@/components/landing/Footer';
 
-// IMPORTANT: Fully REPLACE this with your own code
-const PlaceholderIndex = () => {
-  // PLACEHOLDER: Replace this entire return statement with the user's app.
-  // The inline background color is intentionally not part of the design system.
+export default function Index() {
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: '#fcfbf8' }}>
-      <img data-lovable-blank-page-placeholder="REMOVE_THIS" src="/placeholder.svg" alt="Your app will live here!" />
+    <div className="min-h-screen bg-background text-foreground scroll-smooth">
+      <Navbar />
+      <HeroSection />
+      <StatsBanner />
+      <HowItWorks />
+      <WhoWeServe />
+      <JourneySection />
+      <FinancialTools />
+      <Testimonials />
+      <ForCaseworkers />
+      <MissionSection />
+      <Footer />
     </div>
   );
-};
-
-const Index = PlaceholderIndex;
-
-export default Index;
+}
