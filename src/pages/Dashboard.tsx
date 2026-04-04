@@ -349,25 +349,4 @@ function AnalyticsView() {
   );
 }
 
-function WellnessView() {
-  const tools = [
-    { icon: Wallet, title: 'Budget Tracker', desc: 'Manage your first paycheck wisely' },
-    { icon: BarChart2, title: 'Net Worth', desc: 'Track assets and liabilities' },
-    { icon: Users, title: 'Emergency Fund', desc: 'Build your safety net' },
-  ];
-
-  return (
-    <div className="max-w-4xl space-y-6">
-      <h2 className="font-heading font-bold text-xl text-foreground">Financial Wellness Tools</h2>
-      <div className="grid sm:grid-cols-3 gap-4">
-        {tools.map((t) => (
-          <div key={t.title} className="glass-card !p-5 text-center">
-            <t.icon className="w-8 h-8 text-primary mx-auto mb-3" />
-            <h3 className="font-heading font-bold text-foreground mb-1">{t.title}</h3>
-            <p className="text-xs text-muted-foreground">{t.desc}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+// WellnessView is imported from @/components/dashboard/WellnessView
