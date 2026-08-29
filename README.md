@@ -1,159 +1,105 @@
 # Redreemer Path Forward
 
-SMS-first support for people on an independence pathway — **this repo is a frontend prototype with one real backend slice**: inbound Twilio SMS → Supabase persistence → Gemini risk classification → auditable `risk_flags` log.
+Hackathon **marketing site and caseworker-console prototype** for an SMS-based financial independence concept. Built with **Vite + React + TypeScript + shadcn/ui**.
 
-**Small and true beats big and fake.** No Auth0, ElevenLabs, outbound SMS, or full caseworker CRM in this repo yet.
-
----
-
-## Architecture (what is actually implemented)
-
-```mermaid
-flowchart LR
-  Phone[UserPhone] --> Twilio[TwilioInboundSMS]
-  Twilio --> Edge[SupabaseEdgeFunction]
-  Edge --> Verify[TwilioSignatureValidation]
-  Verify --> Clients[(clients)]
-  Verify --> Messages[(messages)]
-  Messages --> Gemini[Gemini2_5Flash]
-  Gemini --> Risk[(risk_flags)]
-```
-
-| Component | Status |
-|-----------|--------|
-| Vite + React + TS landing/dashboard UI | **Mock data only** — not wired to Supabase |
-| Supabase tables `clients`, `messages`, `risk_flags` | **Real** (migration file) |
-| Edge Function `inbound-sms` | **Real** — stores SMS + classifies |
-| Gemini `classifyMessage(text)` | **Real** — 3 named signals, logged to `risk_flags` |
-| Twilio inbound webhook | **Real** — signature-validated |
-| Outbound SMS replies | **Not implemented** |
-| Auth / caseworker login | **Not implemented** |
+**Award:** State Farm Financial Wellness track winner, [Innovation Hacks 2.0](https://innovation-hacks-2.devpost.com/) (ASU, April 2026). The award reflects the project concept and pitch; **this repository does not implement the full product described in hackathon materials.**
 
 ---
 
-## Risk signals (exactly three)
+## What this repo actually is
 
-Gemini returns which of these apply; score is computed locally from fixed weights:
+| Claim | Evidence in this repo |
+|-------|------------------------|
+| Vite + React + TypeScript frontend | [`package.json`](package.json) — scripts `dev`, `build`; dependencies `react`, `vite` |
+| shadcn/ui component library | [`src/components/ui/`](src/components/ui/) — Radix-based primitives; [`components.json`](components.json) |
+| Marketing landing page | [`src/pages/Index.tsx`](src/pages/Index.tsx) composes landing sections from [`src/components/landing/`](src/components/landing/) |
+| Caseworker dashboard route | [`src/App.tsx`](src/App.tsx) — `Route path="/dashboard"` → [`src/pages/Dashboard.tsx`](src/pages/Dashboard.tsx) |
+| Mock client data only | [`src/pages/Dashboard.tsx`](src/pages/Dashboard.tsx) — `MOCK_CLIENTS` (Marcus, James, Darnell, Alex) with hardcoded phone numbers and transcripts |
+| SMS send UI not wired | [`src/pages/Dashboard.tsx`](src/pages/Dashboard.tsx) lines 278–282 — message `<input>` and **Send** `<button>` have **no `onClick` handler and no `fetch` call** |
+| Hackathon attribution in UI | [`src/components/landing/Footer.tsx`](src/components/landing/Footer.tsx) — "Built at InnovationHacks 2026" |
 
-| Signal | Meaning | Weight |
-|--------|---------|--------|
-| `urgency_language` | Extreme urgency, threats, coercion, panic | +40 |
-| `payment_info_request` | Asks for card, bank, routing, SSN, PIN, wire | +35 |
-| `unsolicited_loan_offer` | Unsolicited payday/title/cash-advance offers | +25 |
-
-**Score** = sum of matched weights, capped at **100**. Every classification is inserted into `risk_flags` with `input_text`, `risk_score`, `matched_signals`, and `model` — this table is your eval audit trail.
-
----
-
-## Database schema
-
-Migration: [`supabase/migrations/0001_sms_risk_schema.sql`](supabase/migrations/0001_sms_risk_schema.sql)
-
-- **`clients`** — unique `phone_number` (Twilio `From`)
-- **`messages`** — `client_id`, `direction` (`inbound`/`outbound`), `body`, unique `twilio_message_sid`
-- **`risk_flags`** — `message_id`, `input_text`, `risk_score`, `matched_signals[]`, `model`
-
-RLS is enabled with **no anon policies**; the Edge Function writes using the **service role** key.
+There is **no** `server/`, `api/`, `supabase/`, Twilio SDK, or Gemini client in [`package.json`](package.json).
 
 ---
 
-## Local setup
+## Live demo (PARTIAL)
 
-### Prerequisites
+**[redreemer.vercel.app](https://redreemer.vercel.app)** currently resolves and shows a mock caseworker UI (verified reachable).
 
-- Node.js 18+
-- [Supabase CLI](https://supabase.com/docs/guides/cli)
-- Docker (for `supabase start`)
-- Twilio account + Gemini API key (for live webhook only)
+**Boundary:** This repository contains **no** [`vercel.json`](.) or deployment config. The live URL may be deployed from a **sibling codebase**, not necessarily commits on `main` here. Treat it as a **UI concept demo** with mock data — not proof of SMS, AI routing, or persistence in **this** repo.
 
-### 1. Frontend (mock UI)
+On-page copy (e.g. "Real AI", testimonials, impact counters) reflects the **product vision**, not implemented backend behavior in this repository.
+
+---
+
+## Current scope
+
+**Implemented in this repo:**
+
+- Static/marketing landing page and dashboard **UI shell**
+- Hardcoded demo clients, conversations, and analytics views
+- Local dev/build tooling (Vite, Vitest config, ESLint)
+
+**Not implemented in this repo:**
+
+- Twilio or any SMS provider
+- Database or persistence (no Supabase, no API routes)
+- Gemini or other LLM integration
+- Authentication (Auth0 or otherwise)
+- Detection / routing pipeline (no "20-layer" or adversarial test suite)
+- Outbound messaging from the dashboard Send button
+
+---
+
+## Roadmap / not yet built
+
+A production version would need, at minimum:
+
+1. **Messaging provider** — inbound/outbound SMS (e.g. Twilio) with webhook handling
+2. **Persistence** — store clients, messages, and audit logs (e.g. Postgres/Supabase)
+3. **Authentication** — caseworker access control and tenant isolation
+4. **Routing / safety layer** — deterministic checks and/or model-assisted classification with logged eval evidence
+5. **Wire UI to real data** — replace `MOCK_CLIENTS` with API reads/writes
+
+None of the above is in scope for this repository as it exists today.
+
+---
+
+## Run locally
 
 ```bash
 npm install
-npm run dev          # http://localhost:8080 (Vite default may vary)
+npm run dev      # Vite dev server (default port from Vite, often 5173)
+npm run build    # production build → dist/
+npm run preview  # preview production build
 ```
 
-The dashboard and landing stats use **static/mock content**. They do **not** read from Supabase.
-
-### 2. Supabase + migration
-
-```bash
-supabase start
-supabase db reset    # applies supabase/migrations/*.sql
-```
-
-### 3. Edge Function secrets
-
-Copy [`supabase/functions/.env.example`](supabase/functions/.env.example) and set via CLI:
-
-```bash
-supabase secrets set SUPABASE_URL=... \
-  SUPABASE_SERVICE_ROLE_KEY=... \
-  GEMINI_API_KEY=... \
-  TWILIO_AUTH_TOKEN=... \
-  TWILIO_WEBHOOK_URL=https://YOUR_PROJECT.supabase.co/functions/v1/inbound-sms
-```
-
-`TWILIO_WEBHOOK_URL` must match the **exact** URL configured in Twilio (used for signature validation).
-
-### 4. Run function locally
-
-```bash
-supabase functions serve inbound-sms --env-file supabase/functions/.env.local
-```
-
-Expose with ngrok if testing Twilio:
-
-```bash
-ngrok http 54321
-# Point Twilio webhook to your deployed function URL or ngrok + /functions/v1/inbound-sms
-```
-
-In Twilio Console: Phone number → Messaging → **A message comes in** → `POST` your function URL.
-
-### 5. Tests
-
-```bash
-npm test
-```
-
-Tests cover `classifyMessage` and the webhook handler with mocked Gemini/DB (no network).
+Open `/` for the landing page and `/dashboard` for the caseworker console prototype.
 
 ---
 
-## Project layout
+## Tests and automation
 
-```
-supabase/
-  migrations/0001_sms_risk_schema.sql
-  functions/
-    _shared/classifyMessage.ts    # Gemini classifier + score logic
-    _shared/twilioSignature.ts    # Twilio HMAC validation
-    inbound-sms/handler.ts        # Testable webhook logic
-    inbound-sms/index.ts          # Deno entry + Supabase client
-src/                              # React UI (mock data)
-```
+| File | What it actually is |
+|------|---------------------|
+| [`src/test/example.test.ts`](src/test/example.test.ts) | Single placeholder test: `expect(true).toBe(true)` — **not** product coverage |
+| [`playwright.config.ts`](playwright.config.ts) | Wraps `lovable-agent-playwright-config` — **no** Playwright spec files in this repo |
+| [`vitest.config.ts`](vitest.config.ts) | Vitest wired for `src/**/*.test.ts` — only the placeholder test above exists |
+
+Do **not** describe this project as having meaningful automated test coverage.
 
 ---
 
 ## Known limitations
 
-- **UI is disconnected** — dashboard does not show live `clients`, `messages`, or `risk_flags`.
-- **Classifier scope** — only three signals; Gemini may miss or over-match; no human review queue.
-- **No outbound SMS** — webhook returns empty TwiML; users get no automated reply yet.
-- **Duplicate Twilio retries** — same `MessageSid` skips re-classification (idempotent).
-- **Empty body** — stored and logged with score 0 (`model: skipped-empty`); no Gemini call.
-- **Prototype security** — service role in Edge Function; no retention/redaction policy defined.
-- **No CI/CD** — deploy function and run migrations manually.
+- All dashboard clients and messages are **fabricated** ([`src/pages/Dashboard.tsx`](src/pages/Dashboard.tsx)).
+- Send Message is **non-functional** (no handler, no network).
+- Landing testimonials and stats are **presentational**, not sourced from real users ([`src/components/landing/Testimonials.tsx`](src/components/landing/Testimonials.tsx), [`StatsBanner.tsx`](src/components/landing/StatsBanner.tsx)).
+- Package name is generic Lovable scaffold: `vite_react_shadcn_ts` ([`package.json`](package.json)).
+- Resume/profile claims about Twilio SMS, detection pipelines, or large adversarial test suites **do not apply to this repository** unless backed by a different repo with that code.
 
 ---
 
-## Implemented vs mocked (quick reference)
+## License
 
-| Feature | Mocked | Real |
-|---------|--------|------|
-| Landing page stats & testimonials | Yes | |
-| Dashboard client list | Yes | |
-| Inbound SMS storage | | Yes |
-| Risk classification + audit log | | Yes |
-| Twilio signature check | | Yes |
+No `LICENSE` file in this repository as of this README.
